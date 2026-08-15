@@ -1,0 +1,23 @@
+package assembler
+
+import (
+	"fmt"
+	"example.com/go60/part"
+)
+
+var transitions = map[string]map[string]bool{
+	"new": {"ready": true},
+	"ready": {"done": true, "failed": true},
+	"failed": {"ready": true},
+}
+
+func Transition(e *part.UploadPart, next string) error {
+	if !transitions[e.State][next] { return fmt.Errorf("transition %s to %s: %w", e.State, next, part.ErrInvalid) }
+	e.State = next
+	return nil
+}
+
+func ResolveEnabled(explicit *bool, fallback bool) bool {
+	if explicit != nil { return *explicit }
+	return fallback
+}
